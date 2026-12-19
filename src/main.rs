@@ -1,0 +1,52 @@
+use std::process::ExitCode;
+use std::time::Duration;
+
+use scraper::{ElementRef, Html, Selector};
+
+/// Страница маршрута №4 по умолчанию (как в Java-версии ParsBusNum4).
+const DEFAULT_URL: &str = "http://ap2polotsk.of.by/ap2/rasp/gorod/m-4/";
+/// Таймаут запроса в миллисекундах — как `Jsoup.parse(new URL(...), 7000)`.
+const TIMEOUT: Duration = Duration::from_millis(7000);
+
+fn main() -> ExitCode {
+    let url = std::env::args().nth(1).unwrap_or_else(|| DEFAULT_URL.to_owned());
+
+    match run(&url) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(err) => {
+            eprintln!("Ошибка: {err}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+fn run(url: &str) -> Result<(), Box<dyn std::error::Error>> {
+    let client = reqwest::blocking::Client::builder()
+        .timeout(TIMEOUT)
+        .user_agent(concat!("hello_world/", env!("CARGO_PKG_VERSION")))
+        .build()?;
+
+    let html = client.get(url).send()?.error_for_status()?.text()?;
+    let document = Html::parse_document(&html);
+
+    let content_selector = Selector::parse("div.entry-content").unwrap();
+    let cell_selector = Selector::parse("td").unwrap();
+
+    let content = document
+        .select(&content_selector)
+        .next()
+        .ok_or("не найден элемент div.entry-content")?;
+
+    for cell in content.select(&cell_selector) {
+        println!("{}", normalize_text(cell));
+    }
+
+    Ok(())
+}
+
+/// Повторяет семантику Jsoup `Element::text()`:
+/// собирает текст всех потомков и схлопывает пробельные символы в один пробел.
+fn normalize_text(element: ElementRef<'_>) -> String {
+    let raw: String = element.text().collect();
+    raw.split_whitespace().collect::<Vec<_>>().join(" ")
+}
