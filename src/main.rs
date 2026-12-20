@@ -3,9 +3,9 @@ use std::time::Duration;
 
 use scraper::{ElementRef, Html, Selector};
 
-/// Страница маршрута №4 по умолчанию (как в Java-версии ParsBusNum4).
+/// Default route #4 page (same as in the Java version, ParsBusNum4).
 const DEFAULT_URL: &str = "http://ap2polotsk.of.by/ap2/rasp/gorod/m-4/";
-/// Таймаут запроса в миллисекундах — как `Jsoup.parse(new URL(...), 7000)`.
+/// Request timeout in milliseconds — same as `Jsoup.parse(new URL(...), 7000)`.
 const TIMEOUT: Duration = Duration::from_millis(7000);
 
 fn main() -> ExitCode {
@@ -44,8 +44,8 @@ fn run(url: &str) -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
-/// Повторяет семантику Jsoup `Element::text()`:
-/// собирает текст всех потомков и схлопывает пробельные символы в один пробел.
+/// Mirrors the semantics of Jsoup `Element::text()`:
+/// collects the text of all descendants and collapses whitespace into single spaces.
 fn normalize_text(element: ElementRef<'_>) -> String {
     let raw: String = element.text().collect();
     raw.split_whitespace().collect::<Vec<_>>().join(" ")
