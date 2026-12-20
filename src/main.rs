@@ -23,7 +23,7 @@ fn main() -> ExitCode {
 fn run(url: &str) -> Result<(), Box<dyn std::error::Error>> {
     let client = reqwest::blocking::Client::builder()
         .timeout(TIMEOUT)
-        .user_agent(concat!("hello_world/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("pars_bus_schedule/", env!("CARGO_PKG_VERSION")))
         .build()?;
 
     let html = client.get(url).send()?.error_for_status()?.text()?;
@@ -35,8 +35,8 @@ fn run(url: &str) -> Result<(), Box<dyn std::error::Error>> {
     let content = document
         .select(&content_selector)
         .next()
-        .ok_or("не найден элемент div.entry-content")?;
-
+        .ok_or("Element hasn't been found: div.entry-content")?;
+    
     for cell in content.select(&cell_selector) {
         println!("{}", normalize_text(cell));
     }
